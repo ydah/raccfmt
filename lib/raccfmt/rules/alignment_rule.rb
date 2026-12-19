@@ -30,7 +30,7 @@ module Raccfmt
         ast.children.each do |node|
           if node.is_a?(AST::RuleNode)
             current_group << node
-          else
+          elsif node.type != :empty_line && node.type != :comment
             if current_group.any?
               rule_groups << current_group
               current_group = []

@@ -7,39 +7,22 @@ module Raccfmt
         style = @rule_config["style"] || "same_line"
         space_before = @rule_config["space_before"] != false
 
-        process_node(ast, style, space_before)
+        indent = @config.rule_config("indent")
+        indent_unit = (indent["style"] == "tabs" ? "\t" : " ") * indent.fetch("size", 2)
+        separator = style == "new_line" ? "\n#{indent_unit}" : (space_before ? " " : "")
+        process_node(ast, separator)
       end
 
       private
 
-      def process_node(node, style, space_before)
+      def process_node(node, separator)
         case node.type
         when :root
-          node.children.each { |child| process_node(child, style, space_before) }
+          node.children.each { |child| process_node(child, separator) }
         when :rule
-          node.actions.each do |action|
-            format_action_braces(action, style, space_before)
-          end
+          node.actions.each { |action| action.separator = separator }
         end
-
         node
-      end
-
-      def format_action_braces(action, style, space_before)
-        content = action.value
-
-        case style
-        when "same_line"
-          # Ensure opening brace is on the same line as the production
-          content = content.gsub(/\n\s*\{/, space_before ? " {" : "{")
-        when "new_line"
-          # Ensure opening brace is on a new line
-          unless content =~ /^\s*\{/
-            content = content.gsub(/\s*\{/, "\n  {")
-          end
-        end
-
-        action.instance_variable_set(:@value, content)
       end
     end
   end

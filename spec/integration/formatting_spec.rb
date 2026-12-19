@@ -18,11 +18,11 @@ RSpec.describe "Integration: Full formatting" do
       expect(output).to include "---- inner"
 
       # Check indentation
-      expect(output).to match(/^  program :/)
+      expect(output).to match(/^  program +:/)
       expect(output).to match(/^    result = Program\.new/)
 
       # Check spacing
-      expect(output).to include "program : declaration_list"
+      expect(output).to match(/program +:\n  declaration_list \{/)
       expect(output).to include " | declaration_list declaration"
 
       # Check brace formatting
@@ -32,8 +32,8 @@ RSpec.describe "Integration: Full formatting" do
 
       # Check empty lines between rules
       lines = output.lines
-      program_index = lines.find_index { |l| l.include?("program :") }
-      declaration_index = lines.find_index { |l| l.include?("declaration_list :") }
+      program_index = lines.find_index { |l| l.match?(/^  program +:/) }
+      declaration_index = lines.find_index { |l| l.match?(/^  declaration_list +:/) }
 
       expect(declaration_index - program_index).to be > 2 # empty line between
     end

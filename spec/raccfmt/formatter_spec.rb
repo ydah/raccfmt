@@ -15,13 +15,13 @@ RSpec.describe Raccfmt::Formatter do
 
       let(:expected_output) do
         <<~RACC
-          program:
+          program   :
             stmt_list {
               result = val[0]
             }
             ;
           
-          stmt_list:
+          stmt_list :
             stmt {
               result = [val[0]]
             }

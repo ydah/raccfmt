@@ -38,8 +38,8 @@ RSpec.describe "Performance" do
       output = formatter.format(large_grammar)
 
       # Check that all rules are properly formatted
-      expect(output.scan(/rule_\d+ :/).size).to eq 100
-      expect(output).to include "  rule_0 :"
+      expect(output.scan(/rule_\d+ +:/).size).to eq 100
+      expect(output).to match(/^  rule_0 +:/)
       expect(output).to include "  rule_99 :"
     end
   end

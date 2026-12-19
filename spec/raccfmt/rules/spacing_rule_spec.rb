@@ -34,8 +34,8 @@ RSpec.describe Raccfmt::Rules::SpacingRule do
         formatted_ast = rule.apply(ast)
         output = formatted_ast.to_s
 
-        expect(output).to include "program : "
-        expect(output).to include "stmt : "
+        expect(output).to include "program :\n"
+        expect(output).to include "stmt :\n"
         expect(output).not_to include "program:"
         expect(output).not_to include "stmt:"
       end

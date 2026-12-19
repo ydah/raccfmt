@@ -20,8 +20,20 @@ RSpec.describe Raccfmt::Parser do
         rule = ast.children.first
         expect(rule).to be_a Raccfmt::AST::RuleNode
         expect(rule.name).to eq "program"
-        expect(rule.productions.first).to eq "stmt_list { result = val[0] }"
+        expect(rule.productions).to eq ["stmt_list"]
+        expect(rule.actions.map(&:value)).to eq ["{ result = val[0] }"]
       end
+    end
+
+    it "keeps quoted separators and braces inside their production or action" do
+      input = <<~'RACC'
+        program: '|' { result = { value: "}" } }|';' { result = ";" }
+      RACC
+
+      rule = parser.parse(input).children.first
+
+      expect(rule.productions).to eq ["'|'", "|';'"]
+      expect(rule.actions.map(&:value)).to eq ['{ result = { value: "}" } }', '{ result = ";" }']
     end
 
     context "with multiple productions" do
@@ -95,7 +107,7 @@ RSpec.describe Raccfmt::Parser do
       it "preserves empty lines" do
         ast = parser.parse(input)
 
-        empty_lines = ast.children.select { |n| n.type == :comment && n.value.strip.empty? }
+        empty_lines = ast.children.select { |n| n.type == :empty_line }
         expect(empty_lines).not_to be_empty
       end
     end

@@ -29,7 +29,7 @@ RSpec.describe "CLI Integration" do
       expect(status.success?).to be true
       expect(stderr).to be_empty
       expect(stdout).to include "program :"
-      expect(stdout).to include "stmt :"
+      expect(stdout).to match(/^stmt +:/)
       expect(stdout).to include "result = val[0]"
     end
 

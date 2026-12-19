@@ -9,7 +9,7 @@ module Raccfmt
     option :write, type: :boolean, default: false, desc: "Write formatted output to file"
     option :check, type: :boolean, default: false, desc: "Check if file is formatted"
     def format(file)
-      config = Config.load(options[:config])
+      config = Config.load(options[:config] || ".raccfmt.yml")
       formatter = Formatter.new(config)
 
       content = File.read(file)
@@ -29,7 +29,7 @@ module Raccfmt
       else
         puts formatted
       end
-    rescue Error => e
+    rescue Error, SystemCallError => e
       error_message = "Error: #{e.message}"
       $stderr.puts error_message
       exit 1

@@ -36,9 +36,8 @@ RSpec.describe Raccfmt::Rules::EmptyLineRule do
         output = formatted_ast.to_s
         lines = output.lines
 
-        program_idx = lines.find_index { |l| l.include?("program") }
-        stmt_idx = lines.find_index { |l| l.include?("stmt") }
-        expr_idx = lines.find_index { |l| l.include?("expr") }
+        stmt_idx = lines.find_index { |line| line.match?(/^\s*stmt\s*:/) }
+        expr_idx = lines.find_index { |line| line.match?(/^\s*expr\s*:/) }
 
         # Should have empty lines between rules
         expect(lines[stmt_idx - 1].strip).to be_empty

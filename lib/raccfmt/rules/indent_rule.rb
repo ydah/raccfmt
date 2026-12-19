@@ -55,43 +55,22 @@ module Raccfmt
         rule.instance_variable_set(:@productions, formatted_productions)
 
         rule.actions.each do |action|
-          format_multiline_action(action, level)
+          format_multiline_action(action)
         end
 
         rule.instance_variable_set(:@semicolon_indent, @indent_unit)
+        rule.instance_variable_set(:@production_indent, @indent_unit)
       end
 
-      def format_multiline_action(action, level)
-        lines = action.value.lines
-        return if lines.empty?
-
-        formatted_lines = []
-
-        lines.each_with_index do |line, idx|
+      def format_multiline_action(action)
+        content = action.value.strip.delete_prefix("{").delete_suffix("}")
+        lines = content.lines.map do |line|
           stripped = line.strip
-
-          if stripped.empty?
-            formatted_lines << "\n"
-          elsif stripped.match(/^\{/)
-            formatted_lines << "#{@indent_unit}{\n"
-          elsif stripped.match(/^\}/)
-            formatted_lines << "#{@indent_unit}}\n"
-          else
-            if idx == 0 && line.include?("{")
-              content = line.sub(/.*\{/, "").strip
-              formatted_lines << "#{@indent_unit}{\n"
-              formatted_lines << "#{@indent_unit * 2}#{content}\n" unless content.empty?
-            elsif idx == lines.length - 1 && line.include?("}")
-              content = line.sub(/\}.*/, "").strip
-              formatted_lines << "#{@indent_unit * 2}#{content}\n" unless content.empty?
-              formatted_lines << "#{@indent_unit}}\n"
-            else
-              formatted_lines << "#{@indent_unit * 2}#{stripped}\n"
-            end
-          end
+          stripped.empty? ? "\n" : "#{@indent_unit * 2}#{stripped}\n"
         end
-
-        action.instance_variable_set(:@value, formatted_lines.join)
+        lines.shift while lines.first == "\n"
+        lines.pop while lines.last == "\n"
+        action.instance_variable_set(:@value, "#{@indent_unit}{\n#{lines.join}#{@indent_unit}}\n")
       end
     end
   end

@@ -6,48 +6,26 @@ module Raccfmt
       def apply(ast)
         return ast unless ast.type == :root
 
-        new_children = []
-        previous_node = nil
-        in_header = true
-        found_rule_section = false
+        nodes = []
+        found_rule = false
 
-        ast.children.each_with_index do |node, index|
-          # Detect transitions between sections
+        ast.children.each do |node|
+          previous = nodes.last
           if node.is_a?(AST::RuleNode)
-            found_rule_section = true
-            in_header = false
-          elsif found_rule_section && node.type == :comment && node.value.strip.start_with?("----")
-            # Found footer section (---- header, ---- inner, etc.)
-            if @rule_config["before_footer"] && previous_node && !previous_node.type == :empty_line
-              new_children << create_empty_line_node
+            option = found_rule ? "between_rules" : "after_header"
+            if @rule_config[option] && previous && previous.type != :empty_line &&
+                (!found_rule || previous.is_a?(AST::RuleNode))
+              nodes << create_empty_line_node
             end
+            found_rule = true
+          elsif node.type == :footer && previous && previous.type != :empty_line && @rule_config["before_footer"]
+            nodes << create_empty_line_node
           end
 
-          # Add empty line after header section
-          if @rule_config["after_header"] && in_header && node.is_a?(AST::RuleNode)
-            if previous_node && previous_node.type != :empty_line
-              new_children << create_empty_line_node
-            end
-          end
-
-          # Add the current node
-          new_children << node
-
-          # Add empty line between rules
-          if @rule_config["between_rules"] && node.is_a?(AST::RuleNode)
-            next_node = ast.children[index + 1]
-            if next_node && next_node.is_a?(AST::RuleNode)
-              # Check if there's already an empty line
-              unless next_node.type == :comment && next_node.value.strip.empty?
-                new_children << create_empty_line_node
-              end
-            end
-          end
-
-          previous_node = node
+          nodes << node
         end
 
-        ast.instance_variable_set(:@children, new_children)
+        ast.instance_variable_set(:@children, nodes)
         ast
       end
 
